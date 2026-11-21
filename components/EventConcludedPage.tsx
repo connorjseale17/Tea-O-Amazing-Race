@@ -1,5 +1,5 @@
 import React from 'react';
-import { Trophy, Heart, Globe, Users, Award, Sparkles, MessageSquare, ExternalLink, Calendar, CheckCircle2 } from 'lucide-react';
+import { Trophy, Heart, Globe, Users, Sparkles, MessageSquare, ExternalLink, CheckCircle2, Footprints } from 'lucide-react';
 
 interface EventConcludedPageProps {
   onAdminUnlock?: () => void;
@@ -14,12 +14,12 @@ export const EventConcludedPage: React.FC<EventConcludedPageProps> = ({ onAdminU
         <div className="text-center space-y-2">
           <div className="inline-flex items-center gap-2 bg-blue-50 text-[#4285F4] border border-blue-100 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider shadow-xs">
             <Sparkles size={14} className="animate-pulse text-[#FBBC05]" />
-            <span>Event Concluded • July 13 – August 5, 2026</span>
+            <span>Event Concluded • October 19 – November 18, 2026</span>
           </div>
           
           <h1 className="text-4xl md:text-5xl font-black tracking-tight pt-2">
-            <span className="text-[#4285F4]">2nd</span>{" "}
-            <span className="text-[#EA4335]">Annual</span>{" "}
+            <span className="text-[#4285F4]">1st</span>{" "}
+            <span className="text-[#EA4335]">FY27</span>{" "}
             <span className="text-[#FBBC05]">Global</span>{" "}
             <span className="text-[#34A853]">Stepathon</span>
           </h1>
@@ -50,61 +50,65 @@ export const EventConcludedPage: React.FC<EventConcludedPageProps> = ({ onAdminU
               Thank You for Walking With Us!
             </h2>
             <p className="text-gray-600 text-base md:text-lg leading-relaxed">
-              The <strong>2nd Annual Global Stepathon</strong> has officially come to an end. Over four unforgettable weeks, colleagues across the globe came together to move, encourage one another, prioritize wellness, and champion <span className="font-semibold text-gray-800">Inclusion & Diversity + Care</span>.
+              The <strong>1st FY27 Global Stepathon</strong> has officially concluded! Over four unforgettable weeks, colleagues across the globe came together to move, encourage one another, prioritize wellness, and champion <span className="font-semibold text-gray-800">Inclusion & Diversity + Care</span>.
             </p>
             <p className="text-gray-500 text-sm md:text-base leading-relaxed">
-              A huge thank you to all our racers, teams, offices, hype squads, and everyone who made every step count!
+              Thank you so much for being with us and making every single step count. <strong>Until next time!</strong>
             </p>
           </div>
 
           {/* Community Milestones Summary */}
           <div className="pt-4 border-t border-gray-100">
             <h3 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-4">
-              Celebrated Together Across The Globe
+              Final Milestones Reached Together
             </h3>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
               <div className="bg-gray-50 p-4 rounded-2xl border border-gray-100 text-center">
-                <div className="text-2xl font-black text-[#4285F4]">10+</div>
-                <div className="text-xs font-bold text-gray-600 mt-1 flex items-center justify-center gap-1">
-                  <Globe size={12} className="text-blue-500" /> Countries
+                <div className="text-2xl font-black text-[#34A853]">160.6M</div>
+                <div className="text-xs font-bold text-gray-700 mt-1 flex items-center justify-center gap-1">
+                  <Footprints size={12} className="text-green-500" /> Steps Logged
                 </div>
+                <div className="text-[11px] font-semibold text-gray-400 mt-0.5">459% of 35M Goal</div>
               </div>
               <div className="bg-gray-50 p-4 rounded-2xl border border-gray-100 text-center">
-                <div className="text-2xl font-black text-[#EA4335]">46</div>
-                <div className="text-xs font-bold text-gray-600 mt-1 flex items-center justify-center gap-1">
-                  <Users size={12} className="text-red-500" /> Teams
+                <div className="text-2xl font-black text-[#4285F4]">80,283</div>
+                <div className="text-xs font-bold text-gray-700 mt-1 flex items-center justify-center gap-1">
+                  <Globe size={12} className="text-blue-500" /> Miles Walked
                 </div>
+                <div className="text-[11px] font-semibold text-gray-400 mt-0.5">3.2x Around Earth</div>
               </div>
               <div className="bg-gray-50 p-4 rounded-2xl border border-gray-100 text-center">
-                <div className="text-2xl font-black text-[#FBBC05]">276</div>
-                <div className="text-xs font-bold text-gray-600 mt-1 flex items-center justify-center gap-1">
-                  <Award size={12} className="text-amber-500" /> Racers
+                <div className="text-2xl font-black text-[#FBBC05]">964</div>
+                <div className="text-xs font-bold text-gray-700 mt-1 flex items-center justify-center gap-1">
+                  <Users size={12} className="text-amber-500" /> Participants
                 </div>
+                <div className="text-[11px] font-semibold text-gray-400 mt-0.5">728 Active Steppers</div>
               </div>
               <div className="bg-gray-50 p-4 rounded-2xl border border-gray-100 text-center">
-                <div className="text-2xl font-black text-[#34A853]">45.4M</div>
-                <div className="text-xs font-bold text-gray-600 mt-1 flex items-center justify-center gap-1">
-                  <CheckCircle2 size={12} className="text-green-500" /> Steps Logged
+                <div className="text-2xl font-black text-[#EA4335]">16,995</div>
+                <div className="text-xs font-bold text-gray-700 mt-1 flex items-center justify-center gap-1">
+                  <CheckCircle2 size={12} className="text-red-500" /> Step Logs
                 </div>
+                <div className="text-[11px] font-semibold text-gray-400 mt-0.5">Across 4 Weeks</div>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Next Steps & Feedback Cards */}
+        {/* Archive Leaderboards & Feedback Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           
-          {/* Card 1: Final Results Notice */}
+          {/* Card 1: Final Results Archive (Read-Only) */}
           <div className="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm space-y-3 flex flex-col justify-between">
             <div className="space-y-3">
               <div className="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
                 <Trophy size={20} />
               </div>
               <h4 className="font-extrabold text-base text-gray-900">
-                Final Results & Standings
+                Archive Leaderboards (Read-Only)
               </h4>
               <p className="text-gray-600 text-xs md:text-sm leading-relaxed">
-                Final leaderboards, team rankings, etc. are out! Reach out to the team if you have any questions!
+                Step logging and edits are now closed. You can still browse the final read-only leaderboards anytime!
               </p>
             </div>
             {onAdminUnlock && (
@@ -157,7 +161,7 @@ export const EventConcludedPage: React.FC<EventConcludedPageProps> = ({ onAdminU
           © 2026 Inclusion & Diversity + Care • Stepathon
         </p>
         <p className="text-gray-400">
-          See you at the 1st FY27 Global Stepathon! 👟🌍
+          Until next time — thank you for stepping with us! 👟🌍
         </p>
       </footer>
     </div>

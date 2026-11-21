@@ -19,8 +19,8 @@ describe('Centralized Event Config & Step Logic', () => {
     expect(DEFAULT_ANNOUNCEMENT.message).toBe('');
   });
 
-  it('sets IS_EVENT_CONCLUDED to false for active competition', () => {
-    expect(IS_EVENT_CONCLUDED).toBe(false);
+  it('sets IS_EVENT_CONCLUDED to true now that the 1st FY27 Global Stepathon has concluded', () => {
+    expect(IS_EVENT_CONCLUDED).toBe(true);
   });
 
   it('computes week numbers dynamically from EVENT_WEEKS (4 weeks)', () => {

@@ -59,8 +59,8 @@ const App: React.FC = () => {
     if (hash.includes('weekly')) return 'weekly';
     if (hash.includes('teams')) return 'teams';
     if (hash.includes('individuals') || hash.includes('racers')) return 'individuals';
-    if (hash.includes('faq') || hash.includes('guide')) return 'faq';
-    return 'dashboard';
+    if (!IS_EVENT_CONCLUDED && (hash.includes('faq') || hash.includes('guide'))) return 'faq';
+    return IS_EVENT_CONCLUDED ? 'teams' : 'dashboard';
   });
 
   // Unit Preference (Miles vs Kilometers)
@@ -134,23 +134,29 @@ const App: React.FC = () => {
       if (hash.includes('weekly')) setActiveTab('weekly');
       else if (hash.includes('teams')) setActiveTab('teams');
       else if (hash.includes('individuals') || hash.includes('racers')) setActiveTab('individuals');
-      else if (hash.includes('faq') || hash.includes('guide')) setActiveTab('faq');
-      else setActiveTab('dashboard');
+      else if (!IS_EVENT_CONCLUDED && (hash.includes('faq') || hash.includes('guide'))) setActiveTab('faq');
+      else setActiveTab(IS_EVENT_CONCLUDED ? 'teams' : 'dashboard');
     };
     window.addEventListener('hashchange', handleHashChange);
     return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
 
   const navigateToTab = (tab: 'dashboard' | 'weekly' | 'teams' | 'individuals' | 'faq') => {
-    setActiveTab(tab);
-    if (tab === 'weekly') window.location.hash = '/weekly';
-    else if (tab === 'teams') window.location.hash = '/teams';
-    else if (tab === 'individuals') window.location.hash = '/individuals';
-    else if (tab === 'faq') window.location.hash = '/faq';
+    const safeTab = IS_EVENT_CONCLUDED && (tab === 'dashboard' || tab === 'faq') ? 'teams' : tab;
+    setActiveTab(safeTab);
+    if (IS_EVENT_CONCLUDED) {
+      window.location.hash = `/archive/${safeTab}`;
+      return;
+    }
+    if (safeTab === 'weekly') window.location.hash = '/weekly';
+    else if (safeTab === 'teams') window.location.hash = '/teams';
+    else if (safeTab === 'individuals') window.location.hash = '/individuals';
+    else if (safeTab === 'faq') window.location.hash = '/faq';
     else window.location.hash = '/';
   };
 
   const handleJumpToStepLogger = () => {
+    if (IS_EVENT_CONCLUDED) return;
     if (activeTab !== 'dashboard') {
       navigateToTab('dashboard');
     }
@@ -169,6 +175,7 @@ const App: React.FC = () => {
   };
 
   const handleAddSteps = async (userId: string, steps: number, week: number, customDate?: string, bypassMaxLimit: boolean = false) => {
+    if (IS_EVENT_CONCLUDED) return;
     const now = new Date();
     const localToday = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     const entryDate = customDate ? customDate.substring(0, 10) : localToday;
@@ -197,6 +204,7 @@ const App: React.FC = () => {
   };
 
   const handleDeleteStep = async (userId: string, entryIndex: number) => {
+     if (IS_EVENT_CONCLUDED) return;
      if (!isAdmin) return;
      if (!window.confirm("Delete this step entry?")) return;
 
@@ -219,28 +227,34 @@ const App: React.FC = () => {
   };
 
   const handleAddTeam = async (name: string, color: string, iconId: string, location?: string, lat?: number, lng?: number) => {
+    if (IS_EVENT_CONCLUDED) return null;
     return await api.addTeam(name, color, iconId, location, lat, lng);
   };
 
   const handleDeleteTeam = async (teamId: string) => {
+    if (IS_EVENT_CONCLUDED) return;
     if (!window.confirm("Delete this team? Participants will remain but lose team association.")) return;
     await api.deleteTeam(teamId);
   };
 
   const handleAddParticipant = async (name: string, teamId: string, teamName: string, iconId: string) => {
+    if (IS_EVENT_CONCLUDED) return;
     await api.addUser(formatParticipantName(name), teamName, iconId, teamId);
   };
 
   const handleRemoveParticipant = async (participantId: string) => {
+    if (IS_EVENT_CONCLUDED) return;
     if (!window.confirm("Remove this participant?")) return;
     await api.deleteUser(participantId);
   };
 
   const handleUpdateAnnouncement = async (announcementData: AnnouncementBanner) => {
+    if (IS_EVENT_CONCLUDED) return;
     await api.updateAnnouncement(announcementData);
   };
 
   const handleResetRace = async () => {
+    if (IS_EVENT_CONCLUDED) return;
     const confirmation = window.prompt("DANGER: This will permanently delete ALL teams, racers, and step data.\n\nEnter Admin Password to confirm:");
     
     if (confirmation && isValidAdminPasscode(confirmation)) {
@@ -260,26 +274,32 @@ const App: React.FC = () => {
     }
   };
 
+  const handleOpenArchiveLeaderboards = () => {
+    setIsArchiveMode(true);
+    setActiveTab('teams');
+    window.location.hash = '/archive/teams';
+  };
+
   if (!isSiteUnlocked) {
     return <SitePasswordGate onUnlock={handleSiteUnlock} />;
   }
 
-  // If event has concluded and archive mode is not explicitly requested, display the Thank You landing page
+  // If event has concluded and archive mode is not explicitly requested, display the Close-Out Screen
   if (IS_EVENT_CONCLUDED && !isArchiveMode) {
-    return <EventConcludedPage onAdminUnlock={() => setIsArchiveMode(true)} />;
+    return <EventConcludedPage onAdminUnlock={handleOpenArchiveLeaderboards} />;
   }
 
   return (
     <div className="min-h-screen bg-[#f8f9fa] text-gray-900 p-4 md:p-8 pb-32 font-sans">
-      {!hasAcceptedHonorCode && (
+      {!IS_EVENT_CONCLUDED && !hasAcceptedHonorCode && (
         <HonorCodeModal onAccept={() => setHasAcceptedHonorCode(true)} />
       )}
       <div className="max-w-6xl mx-auto space-y-8">
-        {/* Archive Mode Banner */}
+        {/* Read-Only Archive Mode Banner */}
         {IS_EVENT_CONCLUDED && isArchiveMode && (
-          <div className="bg-amber-500 text-white px-4 py-2 rounded-2xl text-xs font-bold flex items-center justify-between shadow-sm">
+          <div className="bg-amber-500 text-white px-4 py-2.5 rounded-2xl text-xs font-bold flex flex-col sm:flex-row items-center justify-between gap-2 shadow-sm">
             <div className="flex items-center gap-2">
-              <span>📁 Historical Archive Mode (Stepathon 2026 Concluded)</span>
+              <span>🔒 Read-Only Archive Leaderboards (1st FY27 Global Stepathon Concluded — Step logging & edits are closed)</span>
             </div>
             <button
               onClick={() => {
@@ -287,9 +307,9 @@ const App: React.FC = () => {
                 window.location.search = '';
                 setIsArchiveMode(false);
               }}
-              className="bg-white/20 hover:bg-white/30 text-white px-3 py-1 rounded-xl transition-all"
+              className="bg-white/20 hover:bg-white/30 text-white px-3.5 py-1.5 rounded-xl transition-all shrink-0 cursor-pointer"
             >
-              Return to Thank You Page
+              Return to Close-Out Screen
             </button>
           </div>
         )}
@@ -334,24 +354,36 @@ const App: React.FC = () => {
                 </p>
               </div>
 
-              <div className="inline-flex flex-wrap items-center gap-2 text-xs font-bold text-gray-600 bg-gray-50 px-3.5 py-1.5 rounded-full border border-gray-100">
-                <span>🌍 10+ Countries</span>
-                <span className="text-gray-300">•</span>
-                <span>🏆 39+ Teams</span>
-                <span className="text-gray-300">•</span>
-                <span>👟 135+ Participants</span>
-              </div>
+              {IS_EVENT_CONCLUDED ? (
+                <div className="inline-flex flex-wrap items-center gap-2 text-xs font-bold text-gray-600 bg-gray-50 px-3.5 py-1.5 rounded-full border border-gray-100">
+                  <span>👟 160.6M Steps Logged</span>
+                  <span className="text-gray-300">•</span>
+                  <span>🌍 964 Participants</span>
+                  <span className="text-gray-300">•</span>
+                  <span>🔒 Read-Only Archive</span>
+                </div>
+              ) : (
+                <div className="inline-flex flex-wrap items-center gap-2 text-xs font-bold text-gray-600 bg-gray-50 px-3.5 py-1.5 rounded-full border border-gray-100">
+                  <span>🌍 10+ Countries</span>
+                  <span className="text-gray-300">•</span>
+                  <span>🏆 39+ Teams</span>
+                  <span className="text-gray-300">•</span>
+                  <span>👟 135+ Participants</span>
+                </div>
+              )}
             </div>
             
             <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto justify-between lg:justify-end">
-              {/* Quick Jump CTA: Log My Steps */}
-              <button
-                type="button"
-                onClick={handleJumpToStepLogger}
-                className="bg-[#4285F4] hover:bg-blue-600 text-white px-4 py-2 rounded-2xl text-xs font-extrabold transition-all shadow-sm hover:shadow-md flex items-center gap-1.5 cursor-pointer"
-              >
-                <Footprints size={14} /> Log My Steps
-              </button>
+              {/* Quick Jump CTA: Log My Steps (hidden when event concluded) */}
+              {!IS_EVENT_CONCLUDED && (
+                <button
+                  type="button"
+                  onClick={handleJumpToStepLogger}
+                  className="bg-[#4285F4] hover:bg-blue-600 text-white px-4 py-2 rounded-2xl text-xs font-extrabold transition-all shadow-sm hover:shadow-md flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Footprints size={14} /> Log My Steps
+                </button>
+              )}
 
               {/* Unit Preference Toggle (Miles vs Kilometers) */}
               <div className="flex items-center gap-1 bg-gray-100 p-1 rounded-2xl border border-gray-200">
@@ -417,35 +449,26 @@ const App: React.FC = () => {
         </header>
 
         {/* EVENT ANNOUNCEMENT BANNER */}
-        <AnnouncementBannerView announcement={announcement} />
+        {!IS_EVENT_CONCLUDED && <AnnouncementBannerView announcement={announcement} />}
 
         {/* MULTI-PAGE NAVIGATION TABS (Compact 2-Col Grid on Mobile, Flex Row on Desktop) */}
         <nav className="grid grid-cols-2 sm:flex sm:flex-row bg-white p-2 rounded-2xl border border-gray-100 shadow-sm gap-2">
-          <button
-            onClick={() => navigateToTab('dashboard')}
-            className={`col-span-2 sm:flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-bold transition-all ${
-              activeTab === 'dashboard'
-                ? 'bg-[#4285F4] text-white shadow-md'
-                : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
-            }`}
-          >
-            <LayoutDashboard size={18} /> Race Dashboard
-          </button>
-
-          <button
-            onClick={() => navigateToTab('weekly')}
-            className={`sm:flex-1 flex items-center justify-center gap-2 py-3 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition-all ${
-              activeTab === 'weekly'
-                ? 'bg-[#4285F4] text-white shadow-md'
-                : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
-            }`}
-          >
-            <Calendar size={18} /> Weekly Leaderboard
-          </button>
+          {!IS_EVENT_CONCLUDED && (
+            <button
+              onClick={() => navigateToTab('dashboard')}
+              className={`col-span-2 sm:flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-bold transition-all ${
+                activeTab === 'dashboard'
+                  ? 'bg-[#4285F4] text-white shadow-md'
+                  : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
+              }`}
+            >
+              <LayoutDashboard size={18} /> Race Dashboard
+            </button>
+          )}
 
           <button
             onClick={() => navigateToTab('teams')}
-            className={`sm:flex-1 flex items-center justify-center gap-2 py-3 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+            className={`sm:flex-1 flex items-center justify-center gap-2 py-3 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
               activeTab === 'teams'
                 ? 'bg-[#4285F4] text-white shadow-md'
                 : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
@@ -456,7 +479,7 @@ const App: React.FC = () => {
 
           <button
             onClick={() => navigateToTab('individuals')}
-            className={`sm:flex-1 flex items-center justify-center gap-2 py-3 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+            className={`sm:flex-1 flex items-center justify-center gap-2 py-3 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
               activeTab === 'individuals'
                 ? 'bg-[#4285F4] text-white shadow-md'
                 : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
@@ -466,19 +489,32 @@ const App: React.FC = () => {
           </button>
 
           <button
-            onClick={() => navigateToTab('faq')}
-            className={`sm:flex-1 flex items-center justify-center gap-2 py-3 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition-all ${
-              activeTab === 'faq'
+            onClick={() => navigateToTab('weekly')}
+            className={`${IS_EVENT_CONCLUDED ? 'col-span-2 sm:col-span-1' : ''} sm:flex-1 flex items-center justify-center gap-2 py-3 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+              activeTab === 'weekly'
                 ? 'bg-[#4285F4] text-white shadow-md'
                 : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
             }`}
           >
-            <HelpCircle size={18} /> FAQ & Guide
+            <Calendar size={18} /> Weekly Leaderboard
           </button>
+
+          {!IS_EVENT_CONCLUDED && (
+            <button
+              onClick={() => navigateToTab('faq')}
+              className={`sm:flex-1 flex items-center justify-center gap-2 py-3 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+                activeTab === 'faq'
+                  ? 'bg-[#4285F4] text-white shadow-md'
+                  : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
+              }`}
+            >
+              <HelpCircle size={18} /> FAQ & Guide
+            </button>
+          )}
         </nav>
 
-        {/* TAB 1: RACE DASHBOARD */}
-        {activeTab === 'dashboard' && (
+        {/* TAB 1: RACE DASHBOARD (Disabled when event concluded — read-only archive shows leaderboards only) */}
+        {!IS_EVENT_CONCLUDED && activeTab === 'dashboard' && (
           <div className="space-y-8 animate-fade-in">
             {/* Stats Dashboard */}
             <DashboardStats
@@ -538,7 +574,7 @@ const App: React.FC = () => {
         )}
 
         {/* TAB 5: FAQ & GUIDE PAGE */}
-        {activeTab === 'faq' && (
+        {!IS_EVENT_CONCLUDED && activeTab === 'faq' && (
           <FaqPage />
         )}
 
@@ -557,8 +593,8 @@ const App: React.FC = () => {
 
            <p className="font-medium text-gray-500 text-xs">© 2026 Inclusion & Diversity + Care • Stepathon</p>
            
-           {/* Danger Zone (Only visible when Host Admin is unlocked) */}
-           {isAdmin && (
+           {/* Danger Zone (Only visible when Host Admin is unlocked AND event is active) */}
+           {!IS_EVENT_CONCLUDED && isAdmin && (
              <button 
                onClick={handleResetRace}
                disabled={isResetting}
